@@ -1,37 +1,27 @@
-import type { RulesGenerationStrategy } from '../RulesGenerationStrategy.ts';
+import { BaseRulesStrategy } from './BaseRulesStrategy.ts';
 import { Layer, Library, Stack } from '../../../data/dictionaries.ts';
 import type { RulesContent } from '../RulesBuilderTypes.ts';
-import {
-  createProjectMarkdown,
-  createEmptyStateMarkdown,
-  getProjectMetadata,
-  renderLibrarySection,
-  iterateLayersStacksLibraries,
-} from '../markdown-builders/index.ts';
+import { renderLibrarySection, iterateLayersStacksLibraries } from '../markdown-builders/index.ts';
 
 /**
- * Strategy for single-file rules generation
+ * Strategy for single-file rules generation.
+ * Combines all library rules into a single markdown file.
  */
-export class SingleFileRulesStrategy implements RulesGenerationStrategy {
-  generateRules(
-    projectName: string,
-    projectDescription: string,
-    selectedLibraries: Library[],
+export class SingleFileRulesStrategy extends BaseRulesStrategy {
+  protected generateLibraryRules(
+    projectFile: RulesContent,
     stacksByLayer: Record<Layer, Stack[]>,
     librariesByStack: Record<Stack, Library[]>,
   ): RulesContent[] {
-    const projectMarkdown = createProjectMarkdown(projectName, projectDescription);
-    const { label: projectLabel, fileName: projectFileName } = getProjectMetadata();
+    const libraryMarkdown = this.generateLibraryMarkdown(stacksByLayer, librariesByStack);
 
-    let markdown = projectMarkdown;
-
-    if (selectedLibraries.length === 0) {
-      markdown += createEmptyStateMarkdown();
-      return [{ markdown, label: projectLabel, fileName: projectFileName }];
-    }
-
-    markdown += this.generateLibraryMarkdown(stacksByLayer, librariesByStack);
-    return [{ markdown, label: 'All Rules', fileName: 'rules.mdc' }];
+    return [
+      {
+        markdown: projectFile.markdown + libraryMarkdown,
+        label: 'All Rules',
+        fileName: 'rules.mdc',
+      },
+    ];
   }
 
   private generateLibraryMarkdown(
