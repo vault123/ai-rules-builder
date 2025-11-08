@@ -1,37 +1,23 @@
-import type { RulesGenerationStrategy } from '../RulesGenerationStrategy.ts';
+import { BaseRulesStrategy } from './BaseRulesStrategy.ts';
 import { Layer, type Library, Stack } from '../../../data/dictionaries.ts';
 import type { RulesContent } from '../RulesBuilderTypes.ts';
 import {
-  createProjectMarkdown,
-  createEmptyStateMarkdown,
-  getProjectMetadata,
   renderLibrarySection,
   iterateLayersStacksLibraries,
   createLibraryFileMetadata,
 } from '../markdown-builders/index.ts';
 
 /**
- * Strategy for multi-file rules generation
+ * Strategy for multi-file rules generation.
+ * Creates a separate markdown file for each library.
  */
-export class MultiFileRulesStrategy implements RulesGenerationStrategy {
-  generateRules(
-    projectName: string,
-    projectDescription: string,
-    selectedLibraries: Library[],
+export class MultiFileRulesStrategy extends BaseRulesStrategy {
+  protected generateLibraryRules(
+    projectFile: RulesContent,
     stacksByLayer: Record<Layer, Stack[]>,
     librariesByStack: Record<Stack, Library[]>,
   ): RulesContent[] {
-    const projectMarkdown = createProjectMarkdown(projectName, projectDescription);
-    const { label: projectLabel, fileName: projectFileName } = getProjectMetadata();
-
-    const markdowns: RulesContent[] = [];
-
-    markdowns.push({ markdown: projectMarkdown, label: projectLabel, fileName: projectFileName });
-
-    if (selectedLibraries.length === 0) {
-      markdowns[0].markdown += createEmptyStateMarkdown();
-      return markdowns;
-    }
+    const markdowns: RulesContent[] = [projectFile];
 
     iterateLayersStacksLibraries({
       stacksByLayer,
